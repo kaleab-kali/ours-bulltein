@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Camera, LayoutGrid } from "lucide-react"
 import { getFlyers, updateFlyer, type Flyer } from "@/lib/db"
 import { extractFromImage, getApiKey } from "@/lib/gemini"
@@ -9,16 +9,13 @@ import { cn } from "@/lib/utils"
 
 type View = "capture" | "board"
 
-// Load flyers once at module level — no useEffect needed
-const initialFlyers = getFlyers()
-
 export function App() {
   const [view, setView] = useState<View>("capture")
-  const [flyers, setFlyers] = useState<Flyer[]>(() => {
-    // Trigger async load, update state when ready
-    initialFlyers.then(setFlyers)
-    return []
-  })
+  const [flyers, setFlyers] = useState<Flyer[]>([])
+
+  useEffect(() => {
+    getFlyers().then(setFlyers)
+  }, [])
 
   const runExtraction = useCallback(async (flyer: Flyer) => {
     if (!getApiKey()) return
